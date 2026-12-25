@@ -9,7 +9,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 IP=203.0.113.10   # 文書用に予約されたアドレス（RFC 5737）。実在のサーバーには繋がらない
 IMAGE="$(docker inspect -f '{{.Config.Image}}' "$TARGET")"
 docker network inspect bc-stub >/dev/null 2>&1 || docker network create --internal --subnet 203.0.113.0/24 bc-stub >/dev/null
-if ! docker container inspect bc-stub >/dev/null 2>&1; then
+if [ "$(docker container inspect -f '{{.State.Running}}' bc-stub 2>/dev/null)" != "true" ]; then
+    docker rm -f bc-stub >/dev/null 2>&1 || true   # VM の再開後などに止まったまま残っているもの
     TLS="$(mktemp -d)"; chmod 755 "$TLS"
     openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=baserCMS test stub" \
         -addext "subjectAltName=DNS:getcomposer.org,DNS:basercms.net" \

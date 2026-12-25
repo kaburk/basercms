@@ -140,6 +140,8 @@ git format-patch -1 -o /tmp/patch
 
 ## ユニットテスト
 
+> 全件を短い時間で流すときは `docker/bin/cloud-test.sh` を使う（4つに分けて同時に流す。詳細は `docs/cloud/unit-test.md`）。
+
 コンテナ名以外はローカルと同じです（詳細は `basercms-unittest` スキル）。
 
 ```bash
