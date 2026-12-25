@@ -154,6 +154,8 @@ if [ ! -e "${DOCKER_DIR}/docker-compose.yml" ]; then
     cp "${DOCKER_DIR}/docker-compose.yml.default" "${DOCKER_DIR}/docker-compose.yml" || fail "Failed to copy docker-compose.yml.default."
     # クラウドにはデバッガの接続先が無いため Xdebug は無効にする
     sed -i -e 's/XDEBUG_MODE: "debug"/XDEBUG_MODE: "off"/g' "${DOCKER_DIR}/docker-compose.yml"
+    # 初期化はクラウド専用の cloud-init.sh に差し替える
+    sed -i -e 's#docker/bin/init.sh#docker/bin/cloud-init.sh#' "${DOCKER_DIR}/docker-compose.yml"
 fi
 
 if [ ! -e "${DOCKER_DIR}/.env" ]; then

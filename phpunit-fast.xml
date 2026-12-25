@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         colors="true"
+         processIsolation="false"
+         stopOnFailure="false"
+         bootstrap="tests/bootstrap-fast.php"
+         cacheDirectory=".phpunit.cache"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.1/phpunit.xsd">
+    <php>
+        <ini name="memory_limit" value="-1"/>
+        <ini name="apc.enable_cli" value="1"/>
+        <!-- .env の有無に依存せずテストを日本語ロケールで実行する（検証メッセージ等の i18n 不一致を防ぐ） -->
+        <env name="APP_DEFAULT_LOCALE" value="ja_JP"/>
+        <!--
+            テスト専用の OAuth2 暗号化キー。
+            BcMcp は defaultInstallCorePlugins に含まれず BcMcpPlugin::install() が
+            走らないため .env に OAUTH2_ENC_KEY が書かれないが、tests/bootstrap.php は
+            テスト用に BcMcp をロードするため、鍵が無いと OAuth2 のテストが実行できない。
+            force を付けていないので、.env に鍵がある環境ではそちらが優先される。
+            本番では OAuth2Service が未設定を検知して OAuth2/MCP を 503 で停止する。
+        -->
+        <env name="OAUTH2_ENC_KEY" value="dGVzdC1vbmx5LWtleS1mb3ItcGhwdW5pdC0zMmJ5dGVz"/>
+    </php>
+
+    <testsuites>
+        <testsuite name="BaserCore">
+            <directory>plugins/baser-core/tests/TestCase</directory>
+        </testsuite>
+        <testsuite name="BcBlog">
+            <directory>plugins/bc-blog/tests/TestCase</directory>
+        </testsuite>
+        <testsuite name="BcContentLink">
+            <directory>plugins/bc-content-link/tests/TestCase</directory>
+        </testsuite>
+        <testsuite name="BcCustomContent">
+            <directory>plugins/bc-custom-content/tests/TestCase</directory>
+        </testsuite>
+        <testsuite name="BcEditorTemplate">
+            <directory>plugins/bc-editor-template/tests/TestCase</directory>
+        </testsuite>
+        <testsuite name="BcFavorite">
+            <directory>plugins/bc-favorite/tests/TestCase</directory>
+        </testsuite>
+        <testsuite name="BcSeo">
+            <directory>plugins/bc-seo/tests/TestCase</directory>
+        </testsuite>
+        <!-- DB テーブルを持つが defaultInstallCorePlugins でないコアプラグインは、
+             BcInstaller の testStep3(createDb) が defaultInstall のみで全テーブルを作り直し
+             非 default のテーブルを失わせるため、BcInstaller より前に配置する。 -->
+        <testsuite name="BcMcp">
+            <directory>plugins/bc-mcp/tests/TestCase</directory>
+        </testsuite>
+        <testsuite name="BcInstaller">
+            <directory>plugins/bc-installer/tests/TestCase</directory>
+        </testsuite>
+        <testsuite name="BcMail">
+            <directory>plugins/bc-mail/tests/TestCase</directory>
+        </testsuite>
+        <testsuite name="BcSearchIndex">
+            <directory>plugins/bc-search-index/tests/TestCase</directory>
+        </testsuite>
+        <testsuite name="BcThemeConfig">
+            <directory>plugins/bc-theme-config/tests/TestCase</directory>
+        </testsuite>
+        <testsuite name="BcThemeFile">
+            <directory>plugins/bc-theme-file/tests/TestCase</directory>
+        </testsuite>
+        <testsuite name="BcUploader">
+            <directory>plugins/bc-uploader/tests/TestCase</directory>
+        </testsuite>
+        <testsuite name="BcWidgetArea">
+            <directory>plugins/bc-widget-area/tests/TestCase</directory>
+        </testsuite>
+        <testsuite name="BcBurgerEditor">
+            <directory>plugins/bc-burger-editor/tests/TestCase</directory>
+        </testsuite>
+    </testsuites>
+
+    <!-- Load extension for fixtures -->
+    <extensions>
+        <bootstrap class="Cake\TestSuite\Fixture\Extension\PHPUnitExtension"/>
+    </extensions>
+
+    <!-- Ignore vendor tests in code coverage reports -->
+    <source>
+        <include>
+            <directory suffix=".php">plugins/*/src/</directory>
+        </include>
+    </source>
+</phpunit>
