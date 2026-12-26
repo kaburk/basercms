@@ -264,9 +264,11 @@ docker exec bc-php sh -c 'cd /var/www/html && bin/cake setup test' >/dev/null 2>
 #    www-data で動くため、そのファイルを上書きできず
 #    「_bc_env_ cache was unable to write 'enable_plugins'」で 500 になる。
 #    起動のたびに揃え直しておく。
+#    webroot/files も同じ理由で揃える。書き込めないと、問い合わせ画面に警告が割り込んで
+#    CSRF の Cookie が送られず、送信がエラーになる。
 #
-log "Fixing ownership of tmp and logs."
-docker exec bc-php sh -c 'chown -R www-data:www-data /var/www/html/tmp/cache /var/www/html/logs' \
+log "Fixing ownership of tmp, logs and webroot/files."
+docker exec bc-php sh -c 'chown -R www-data:www-data /var/www/html/tmp/cache /var/www/html/logs /var/www/html/webroot/files' \
     || log "WARNING: Failed to fix ownership. The site may return 500."
 
 touch "$DONE_FILE"
